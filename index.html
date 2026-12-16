@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161c22">
+<title>Доклад смены ОПОРА</title>
+<style>
+  :root {
+    --head: #161c22;
+    --accent: #1e3a5f;
+    --accent-2: #2b5288;
+    --bg: #e9ecef;
+    --card: #ffffff;
+    --text: #161c22;
+    --muted: #5f6b76;
+    --line: #cfd5db;
+    --field: #f6f7f8;
+    --ok: #1f5e3a;
+    --bad: #9b1c1c;
+    --bad-bg: #f9e8e8;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    padding-bottom: 92px;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  /* Шапка */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--head); color: #fff;
+    border-bottom: 3px solid var(--accent-2);
+  }
+  .hdr { max-width: 640px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  .mark {
+    flex: none; width: 40px; height: 40px; border: 2px solid #fff; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; letter-spacing: .5px;
+  }
+  .hdr-text { min-width: 0; }
+  .hdr h1 { margin: 0; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+  .hdr .sub { font-size: 13px; color: #aab4be; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .progress { height: 3px; background: #2a333c; }
+  .progress > div { height: 100%; width: 0; background: #6f9fd8; transition: width .2s; }
+
+  main { max-width: 640px; margin: 0 auto; padding: 12px 12px 0; }
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 14px 14px 16px; margin-bottom: 10px;
+    border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  }
+  .card.invalid { border-color: var(--bad); border-left-color: var(--bad); background: #fffafa; }
+  .card h2 {
+    margin: 0 0 14px; font-size: 14px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .6px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .card h2 .n { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 0 0 5px; }
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  input[type=text], input[type=date], textarea {
+    display: block; width: 100%; min-width: 0;
+    padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--field);
+  }
+  input[type=date] { min-height: 46px; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent-2); outline-offset: -1px; background: #fff; }
+  textarea { min-height: 84px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+
+  /* Счётчик */
+  .stepper {
+    display: flex; align-items: stretch; min-width: 0;
+    border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--field);
+  }
+  .stepper button {
+    flex: none; width: 44px; min-height: 46px; border: 0; background: #e2e6ea;
+    font-size: 22px; line-height: 1; color: var(--accent); cursor: pointer; touch-action: manipulation;
+  }
+  .stepper button:active { background: #cdd4db; }
+  .stepper input {
+    flex: 1 1 auto; width: 100%; min-width: 0; border: 0; text-align: center;
+    font-size: 19px; font-weight: 700; background: transparent; padding: 0;
+    -moz-appearance: textfield; font-variant-numeric: tabular-nums;
+  }
+  .stepper input:focus { outline: none; background: #fff; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .total {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px;
+    font-size: 14px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted);
+  }
+  .total b { font-size: 20px; color: var(--text); }
+
+  /* Компании: название сверху, счётчик и удаление снизу — ничего не вылезает на узких экранах */
+  .company { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; margin-bottom: 8px; background: #fbfbfc; }
+  .company .line { display: flex; gap: 8px; margin-top: 8px; align-items: stretch; }
+  .company .stepper { flex: 1 1 auto; }
+  .company .stepper button { width: 40px; min-height: 40px; }
+  .del {
+    flex: none; width: 44px; border: 1px solid var(--line); border-radius: var(--radius);
+    background: #fff; color: var(--bad); font-size: 13px; cursor: pointer;
+  }
+  .btn-line {
+    display: block; width: 100%; padding: 10px; cursor: pointer;
+    border: 1px dashed #9aa6b2; border-radius: var(--radius); background: none;
+    color: var(--accent); font-size: 14px; font-weight: 600;
+  }
+  @media (min-width: 480px) {
+    .company { display: flex; gap: 8px; padding: 0; border: 0; background: none; }
+    .company > input { flex: 1 1 auto; }
+    .company .line { margin-top: 0; flex: 0 0 200px; }
+  }
+
+  /* Выбор вариантов */
+  .seg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label {
+    display: flex; align-items: center; justify-content: center; min-height: 46px;
+    padding: 8px 6px; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--field); cursor: pointer; font-weight: 600; font-size: 15px; text-align: center;
+  }
+  .seg input:checked + label { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg input:checked + label.good { background: var(--ok); border-color: var(--ok); }
+  .seg input:checked + label.warn { background: var(--bad); border-color: var(--bad); }
+  .seg input:focus-visible + label { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+
+  /* Комментарий к пункту */
+  .note { margin-top: 12px; }
+  .note-toggle {
+    border: 0; background: none; padding: 4px 0; cursor: pointer;
+    color: var(--accent-2); font-size: 14px; font-weight: 600;
+  }
+  .note-body { display: none; }
+  .note.open .note-toggle { display: none; }
+  .note.open .note-body { display: block; }
+  .note.required label.f { color: var(--bad); font-weight: 600; }
+
+  /* Обходы по графику: время и фото */
+  .rounds { border: 1px solid var(--line); border-radius: var(--radius); }
+  .round { display: flex; gap: 10px; padding: 10px; border-top: 1px solid var(--line); }
+  .round:first-child { border-top: 0; }
+  .round.done { background: #f3f8f5; }
+  .rt { flex: none; width: 58px; padding-top: 2px; }
+  .rt b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .rs { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .round.done .rs { color: var(--ok); font-weight: 600; }
+  .rp { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ph, .padd { position: relative; flex: none; width: 66px; height: 66px; border-radius: var(--radius); }
+  .ph { padding: 0; overflow: hidden; border: 1px solid var(--line); background: #dfe3e7; cursor: pointer; }
+  .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ph span {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 0;
+    background: rgba(22, 28, 34, .75); color: #fff; font-size: 11px; text-align: center; font-variant-numeric: tabular-nums;
+  }
+  .ph.late span { background: var(--bad); }
+  .ph.busy { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; cursor: default; }
+  .padd {
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    border: 1px dashed #9aa6b2; background: var(--field); color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .padd input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .rounds-status { margin-top: 14px; }
+
+  .err { color: var(--bad); font-size: 13px; margin-top: 8px; display: none; }
+  .card.invalid .err { display: block; }
+
+  footer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: #fff; border-top: 1px solid var(--line);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  footer .inner, .sheet-actions {
+    max-width: 640px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px;
+  }
+  .btn {
+    min-width: 0; border-radius: var(--radius); padding: 13px 10px; cursor: pointer;
+    font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .btn.primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  .btn.ghost { background: #fff; color: var(--text); border: 1px solid var(--line); }
+
+  /* Предпросмотр документа */
+  .modal { position: fixed; inset: 0; background: rgba(10,14,18,.7); z-index: 20; display: none; overflow: auto; padding: 12px; }
+  .modal.show { display: block; }
+  .sheet { max-width: 640px; margin: 0 auto; background: #fff; padding: 24px 18px; font-family: "Times New Roman", serif; color: #000; }
+  .sheet h3 { text-align: center; margin: 0 0 4px; font-size: 18px; text-transform: uppercase; }
+  .sheet .meta { text-align: center; margin-bottom: 16px; font-size: 15px; }
+  .sheet table { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 12px; table-layout: fixed; }
+  .sheet td, .sheet th { border: 1px solid #000; padding: 5px 7px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+  .sheet th { background: #efefef; font-weight: 700; }
+  .sheet .c { font-style: italic; }
+  .sheet figure { display: inline-block; width: 31%; margin: 0 2% 4px 0; vertical-align: top; }
+  .sheet figure img { display: block; width: 100%; height: 64px; object-fit: cover; }
+  .sheet figcaption { font-size: 11px; text-align: center; }
+  .sheet .late { color: #9b1c1c; font-weight: 700; }
+  .sheet .muted { color: #666; }
+  .sheet .sign { margin-top: 22px; display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+  .sheet-actions { margin-top: 10px; }
+  .toast {
+    position: fixed; left: 12px; right: 12px; bottom: 90px; max-width: 420px; margin: 0 auto;
+    background: var(--head); color: #fff; padding: 12px 14px; border-radius: var(--radius);
+    font-size: 14px; z-index: 30; display: none; text-align: center;
+  }
+
+  /* Просмотр фото */
+  .viewer { position: fixed; inset: 0; z-index: 35; display: none; flex-direction: column; background: #0a0e12; }
+  .viewer.show { display: flex; }
+  .viewer img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; }
+  .vbar { padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .vinfo { max-width: 640px; margin: 0 auto 10px; color: #cfd6dd; font-size: 14px; text-align: center; }
+  .vinfo.late { color: #f08c8c; }
+  .vbtns { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .btn.danger { background: transparent; color: #f08c8c; border: 1px solid #f08c8c; }
+
+  /* Вход по коду */
+  .gate { position: fixed; inset: 0; z-index: 40; background: var(--head); color: #fff; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .gate.show { display: flex; }
+  .gate .box { width: 100%; max-width: 340px; text-align: center; }
+  .gate .mark { margin: 0 auto 16px; width: 56px; height: 56px; font-size: 16px; }
+  .gate h2 { margin: 0 0 4px; font-size: 16px; text-transform: uppercase; letter-spacing: .6px; }
+  .gate p { margin: 0 0 20px; color: #aab4be; font-size: 14px; }
+  .gate input {
+    width: 100%; padding: 14px; border-radius: var(--radius); border: 1px solid #3a4550;
+    background: #222b33; color: #fff; text-align: center; font-size: 26px; letter-spacing: 10px;
+  }
+  .gate input:focus { outline: 2px solid #6f9fd8; }
+  .gate .btn { width: 100%; margin-top: 12px; }
+  .gate .gerr { color: #f08c8c; font-size: 14px; min-height: 20px; margin-top: 10px; }
+  .gate.shake .box { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <form class="box" id="gateForm" autocomplete="off">
+    <div class="mark">ЧОП</div>
+    <h2>ЧОП «ОПОРА»</h2>
+    <p>Введите код доступа</p>
+    <input type="password" id="gateCode" inputmode="numeric" pattern="[0-9]*" maxlength="12" aria-label="Код доступа">
+    <button class="btn primary" type="submit">Войти</button>
+    <div class="gerr" id="gateErr"></div>
+  </form>
+</div>
+
+<header>
+  <div class="hdr">
+    <div class="mark">ЧОП</div>
+    <div class="hdr-text">
+      <h1>ЧОП «ОПОРА» · Доклад смены</h1>
+      <div class="sub" id="hdrDate"></div>
+    </div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+</header>
+
+<main>
+  <section class="card" data-req="who">
+    <h2><span class="n">01</span>Смена</h2>
+    <div class="field">
+      <label class="f" for="date">Дата доклада</label>
+      <input type="date" id="date">
+    </div>
+    <div class="field">
+      <label class="f">Смена</label>
+      <div class="seg">
+        <input type="radio" name="shift" id="shiftDay" value="Дневная"><label for="shiftDay">Дневная</label>
+        <input type="radio" name="shift" id="shiftNight" value="Ночная"><label for="shiftNight">Ночная</label>
+      </div>
+    </div>
+    <div class="field">
+      <label class="f" for="officer">Старший смены</label>
+      <input type="text" id="officer" autocomplete="off" autocapitalize="words" placeholder="ФИО" maxlength="120">
+    </div>
+    <div class="err">Проверьте дату, смену и ФИО старшего смены</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">02</span>Посетители</h2>
+    <div class="field">
+      <label class="f">Общее количество</label>
+      <div class="stepper" data-stepper><button type="button" data-d="-1" aria-label="Меньше">−</button><input type="number" inputmode="numeric" min="0" id="visitors" value="0"><button type="button" data-d="1" aria-label="Больше">+</button></div>
+    </div>
+    <label class="f">Компании / организации</label>
+    <div id="companies"></div>
+    <button type="button" class="btn-line" id="addCompany">Добавить компанию</button>
+    <div class="note" data-note="visitorsNote" data-max="2000"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">03</span>Пропуск автомашин</h2>
+    <div class="row2">
+      <div class="field">
+        <label class="f">Въезд</label>
+        <div class="stepper" data-stepper><button type="button" data-d="-1" aria-label="Меньше">−</button><input type="number" inputmode="numeric" min="0" id="carsIn" value="0"><button type="button" data-d="1" aria-label="Больше">+</button></div>
+      </div>
+      <div class="field">
+        <label class="f">Выезд</label>
+        <div class="stepper" data-stepper><button type="button" data-d="-1" aria-label="Меньше">−</button><input type="number" inputmode="numeric" min="0" id="carsOut" value="0"><button type="button" data-d="1" aria-label="Больше">+</button></div>
+      </div>
+    </div>
+    <div class="total">Всего <b id="carsTotal">0</b></div>
+    <div class="note" data-note="carsNote" data-max="2000"></div>
+  </section>
+
+  <section class="card" data-req="patrol">
+    <h2><span class="n">04</span>Обходы территории</h2>
+    <label class="f">Фото обходов по графику</label>
+    <div class="rounds" id="rounds"></div>
+    <div class="total">С фото <b id="roundsDone">0 из 9</b></div>
+    <div class="field rounds-status">
+      <label class="f">Обходы по графику</label>
+      <div class="seg">
+        <input type="radio" name="patrol" id="patrolYes" value="yes"><label class="good" for="patrolYes">Выполнены</label>
+        <input type="radio" name="patrol" id="patrolNo" value="no"><label class="warn" for="patrolNo">Не выполнены</label>
+      </div>
+    </div>
+    <div class="note" data-note="patrolText" data-max="2000" data-required-when="patrol=no" data-required-label="Причина невыполнения"></div>
+    <div class="err">Отметьте, выполнены ли обходы</div>
+  </section>
+
+  <section class="card" data-req="remarks">
+    <h2><span class="n">05</span>Замечания</h2>
+    <div class="seg">
+      <input type="radio" name="remarks" id="remarksNo" value="no"><label class="good" for="remarksNo">Нет</label>
+      <input type="radio" name="remarks" id="remarksYes" value="yes"><label class="warn" for="remarksYes">Есть</label>
+    </div>
+    <div class="note" data-note="remarksText" data-max="3000" data-required-when="remarks=yes" data-required-label="Суть замечаний"></div>
+    <div class="err">Отметьте, есть ли замечания</div>
+  </section>
+
+  <section class="card" data-req="incidents">
+    <h2><span class="n">06</span>Происшествия</h2>
+    <div class="seg">
+      <input type="radio" name="incidents" id="incNo" value="no"><label class="good" for="incNo">Нет</label>
+      <input type="radio" name="incidents" id="incYes" value="yes"><label class="warn" for="incYes">Есть</label>
+    </div>
+    <div class="note" data-note="incidentsText" data-max="4000" data-required-when="incidents=yes"
+         data-required-label="Описание: время, место, участники, принятые меры"></div>
+    <div class="err">Отметьте, были ли происшествия</div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">07</span>Общий комментарий</h2>
+    <textarea id="comment" maxlength="3000" placeholder="Например: смену сдал в 08:00 старшему следующей смены, ключи и рации переданы, связь и видеонаблюдение работают, техника в исправном состоянии"></textarea>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <button class="btn ghost" id="reset" type="button">Очистить</button>
+    <button class="btn primary" id="submit" type="button">Отправить доклад</button>
+  </div>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="sheet" id="sheet"></div>
+  <div class="sheet-actions">
+    <button class="btn ghost" id="back" type="button">Исправить</button>
+    <button class="btn primary" id="confirm" type="button">Подтвердить</button>
+  </div>
+</div>
+<div class="viewer" id="viewer">
+  <img id="vImg" alt="">
+  <div class="vbar">
+    <div class="vinfo" id="vInfo"></div>
+    <div class="vbtns">
+      <button class="btn danger" id="vDel" type="button">Удалить фото</button>
+      <button class="btn primary" id="vClose" type="button">Закрыть</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Доклад шифруется открытым ключом бота и публикуется в секретный топик ntfy.sh.
+// Бот на сервере забирает его оттуда, расшифровывает, собирает PDF и отправляет в чат.
+// Прочитать доклад может только сервер с закрытым ключом.
+const ENDPOINT = 'https://ntfy.sh/chop-PFqQOqZOihKZPXrgzY2PBF1d8xtMt9cl';
+const PUBLIC_KEY = 'MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA1dMpEdjRyU5BxliiZ0sC2Ec2fhwLxZq3zOqoZdSqwAndY1QEiMH0VyfDuk7EFEjm3f7/s9DLOFrO9Mt2Lb9r76PS0QNqNAAz38DP1AiHbT8LMTW0qXNG9tb8+VCbg/qP/wKqEzbzNJCbqr01pE9LZp0WdfYGJ6pYyRrN+tkSIDALFDSHDy/gqj5A6PEnmvFHxshLk/K6BuyFWc4ubrqBzvo6wFHi+mZnWhN3tnzn5fjpBdXkAJz+k03wK2NurkkQ+80f1Q3Q827HGRV9rMyvUAE+iD8Z7TeQeJvDSFCRo/OjLStHt+DY50cN0Zlx2YcqXtDrkctCnJNWlBsAbQINtlx/hyWftqmuKjJELkt+Soq2TsoEw5VvWrN9ve8YFevNH4Rr6B2HST0NecqpNl2Dif0XjIzjlFDubnJt/hNHhjfEhKZzIW+3Afig4+A9YqYFH2QI//qu3DgaRuh9cD3v9d2gEKAjuj5Fj/9o96IvSw7z6qZpRpXgX213eV6L5fNhAgMBAAE=';
+
+// График обходов: к каждому времени прикрепляется до трёх фото
+const SLOTS = ['08:00', '14:00', '18:00', '20:00', '22:00', '00:00', '02:00', '04:00', '06:00'];
+const MAX_PER_SLOT = 3;
+const PHOTO_SIDE = 1280;        // фото ужимаются на телефоне до 1280 px по длинной стороне
+const TOLERANCE_MIN = 60;       // снимок дальше часа от времени обхода помечается «вне графика»,
+const STALE_HOURS = 30;         // как и снимок старше 30 часов
+const PART_SIZE = 1900 * 1024;  // ntfy.sh принимает до 2 МБ за раз — доклад с фото уходит частями
+const MAX_UPLOAD = 15 * 1024 * 1024;
+const DRAFT_TTL = 36 * 3600e3;  // черновик с фото живёт до отправки, но не дольше 36 часов
+
+const b64enc = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64dec = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const u16 = n => Uint8Array.of(n >>> 8 & 255, n & 255);
+const u32 = n => Uint8Array.of(n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255);
+function concat(chunks) {
+  const out = new Uint8Array(chunks.reduce((s, c) => s + c.length, 0));
+  let pos = 0;
+  for (const c of chunks) { out.set(c, pos); pos += c.length; }
+  return out;
+}
+
+async function deflate(bytes) {
+  if (!window.CompressionStream) return null;
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// Одноразовый ключ AES-256-GCM, обёрнутый открытым ключом бота (RSA-OAEP, SHA-256)
+async function sessionKey() {
+  if (!window.crypto || !crypto.subtle) throw new Error('Шифрование недоступно: откройте форму по ссылке https://');
+  const pub = await crypto.subtle.importKey('spki', b64dec(PUBLIC_KEY), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+  const aes = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+  const k = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, await crypto.subtle.exportKey('raw', aes));
+  return { aes, k: new Uint8Array(k) };
+}
+
+// Доклад без фото — одно текстовое сообщение
+async function encryptReport(obj) {
+  let data = new TextEncoder().encode(JSON.stringify(obj));
+  const packed = await deflate(data).catch(() => null);
+  if (packed) data = packed;
+  const { aes, k } = await sessionKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, data);
+  return JSON.stringify({ v: 1, z: packed ? 1 : 0, k: b64enc(k), iv: b64enc(iv), ct: b64enc(ct) });
+}
+
+// Доклад с фото: JSON и снимки одним блоком под AES-GCM. Конверт режется на части,
+// бот собирает их по идентификатору отправки: «CHP1» + id(16) + номер части + всего частей + данные
+async function encryptWithPhotos(obj, list) {
+  const blobs = await Promise.all(list.map(p => p.blob.arrayBuffer().then(b => new Uint8Array(b))));
+  const meta = new TextEncoder().encode(JSON.stringify({
+    ...obj,
+    photos: list.map((p, i) => ({ slot: p.slot, taken: p.taken, src: p.src, size: blobs[i].length })),
+  }));
+  const { aes, k } = await sessionKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, concat([u32(meta.length), meta, ...blobs]));
+  const env = concat([Uint8Array.of(2), u16(k.length), k, iv, new Uint8Array(ct)]);
+  if (env.length > MAX_UPLOAD) {
+    throw new Error(`Слишком большой объём фото (${(env.length / 1048576).toFixed(1)} МБ). Удалите часть снимков`);
+  }
+  const n = Math.ceil(env.length / PART_SIZE), size = Math.ceil(env.length / n);
+  const head = concat([new TextEncoder().encode('CHP1'), crypto.getRandomValues(new Uint8Array(16))]);
+  return Array.from({ length: n }, (_, i) => concat([head, Uint8Array.of(i, n), env.subarray(i * size, (i + 1) * size)]));
+}
+
+function httpError(status) {
+  if (status === 413) return 'Превышен лимит передачи фото. Удалите часть снимков или повторите через час';
+  if (status === 429) return 'Слишком много отправок подряд. Повторите через несколько минут';
+  return 'Сервис временно недоступен, попробуйте через минуту';
+}
+const NO_NET = 'Нет связи с сервером. Проверьте интернет и нажмите ещё раз';
+
+function postPart(body, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', ENDPOINT);
+    x.timeout = 300000;
+    x.setRequestHeader('X-Filename', 'report.part');
+    x.upload.onprogress = e => onProgress(e.loaded);
+    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(new Error(httpError(x.status))));
+    x.onerror = x.ontimeout = () => reject(new Error(NO_NET));
+    x.send(body);
+  });
+}
+
+async function sendReport(d, onProgress) {
+  const list = sortedPhotos();
+  if (!list.length) {
+    const body = await encryptReport({ ...d, photos: [] });
+    const resp = await fetch(ENDPOINT, { method: 'POST', body }).catch(() => { throw new Error(NO_NET); });
+    if (!resp.ok) throw new Error(httpError(resp.status));
+    return;
+  }
+  const parts = await encryptWithPhotos(d, list);
+  const total = parts.reduce((s, p) => s + p.length, 0);
+  let done = 0;
+  for (const part of parts) {
+    await postPart(part, loaded => onProgress((done + loaded) / total));
+    done += part.length;
+  }
+}
+
+const STORE = 'opora-report-draft';
+// Код доступа проверяется ботом на сервере; здесь — только хэш для мгновенной подсказки «неверный код»
+const CODE_HASH = '42a997364648e720f86391fb518994a46d94135f199729aaca7a12b9a127b3af';
+let accessCode = '';
+const $ = id => document.getElementById(id);
+const officer = $('officer');
+
+// Идентификатор черновика: при повторной отправке после обрыва связи сервер не продублирует доклад
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+let draftId = newId();
+// Дата ставится сама на день отправки, пока её не поменяли вручную
+let dateAuto = true;
+
+const pad2 = n => String(n).padStart(2, '0');
+const localISO = t => `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}T${pad2(t.getHours())}:${pad2(t.getMinutes())}:${pad2(t.getSeconds())}`;
+const todayISO = () => localISO(new Date()).slice(0, 10);
+function ruDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+// ---------- счётчики ----------
+function bindStepper(el) {
+  const input = el.querySelector('input');
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    input.value = Math.max(0, (parseInt(input.value, 10) || 0) + Number(b.dataset.d));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }));
+  input.addEventListener('focus', () => input.select());
+}
+document.querySelectorAll('[data-stepper]').forEach(bindStepper);
+
+// ---------- комментарии к пунктам ----------
+// Свёрнуты под кнопкой; если пункт требует пояснения (Есть / Не выполнены) — раскрываются и становятся обязательными.
+document.querySelectorAll('[data-note]').forEach(n => {
+  n.innerHTML = `
+    <button type="button" class="note-toggle">+ Комментарий</button>
+    <div class="note-body">
+      <label class="f" for="${n.dataset.note}">Комментарий</label>
+      <textarea id="${n.dataset.note}" maxlength="${n.dataset.max}"></textarea>
+    </div>`;
+  n.querySelector('.note-toggle').addEventListener('click', () => {
+    n.classList.add('open');
+    n.querySelector('textarea').focus();
+  });
+});
+function noteRequired(n) {
+  const rule = n.dataset.requiredWhen;
+  if (!rule) return false;
+  const [name, val] = rule.split('=');
+  return radioVal(name) === val;
+}
+function syncNotes() {
+  document.querySelectorAll('[data-note]').forEach(n => {
+    const req = noteRequired(n);
+    const ta = n.querySelector('textarea');
+    n.classList.toggle('required', req);
+    if (req || ta.value.trim()) n.classList.add('open');
+    n.querySelector('label.f').textContent = req ? n.dataset.requiredLabel : 'Комментарий';
+  });
+}
+
+// ---------- компании ----------
+function addCompany(name = '', count = 0) {
+  const row = document.createElement('div');
+  row.className = 'company';
+  row.innerHTML = `
+    <input type="text" placeholder="Название компании" maxlength="150">
+    <div class="line">
+      <div class="stepper" data-stepper><button type="button" data-d="-1" aria-label="Меньше">−</button><input type="number" inputmode="numeric" min="0" value="${count}"><button type="button" data-d="1" aria-label="Больше">+</button></div>
+      <button type="button" class="del" aria-label="Удалить">✕</button>
+    </div>`;
+  row.querySelector('input[type=text]').value = name;
+  bindStepper(row.querySelector('[data-stepper]'));
+  row.querySelector('.del').addEventListener('click', () => { row.remove(); save(); });
+  $('companies').appendChild(row);
+}
+$('addCompany').addEventListener('click', () => { addCompany(); save(); });
+
+// ---------- фото обходов ----------
+let photos = [];   // { id, slot, blob, url, w, h, taken, src, added }
+const busy = {};   // сколько фото по каждому времени ещё обрабатывается
+
+// Черновик фото хранится в IndexedDB и переживает закрытие страницы
+const PhotoDB = {
+  db: null,
+  open() {
+    if (!this.db) {
+      this.db = new Promise((resolve, reject) => {
+        const r = indexedDB.open('opora-report', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' });
+        r.onsuccess = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+      });
+    }
+    return this.db;
+  },
+  async run(mode, fn) {
+    try {
+      const db = await this.open();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('photos', mode);
+        const req = fn(tx.objectStore('photos'));
+        tx.oncomplete = () => resolve(req && req.result);
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+    } catch (e) {
+      return undefined;
+    }
+  },
+  put: rec => PhotoDB.run('readwrite', s => s.put(rec)),
+  del: id => PhotoDB.run('readwrite', s => s.delete(id)),
+  clear: () => PhotoDB.run('readwrite', s => s.clear()),
+  all: () => PhotoDB.run('readonly', s => s.getAll()),
+};
+
+// Время съёмки из EXIF (DateTimeOriginal, затем DateTime) — до пережатия, которое EXIF стирает
+async function exifTaken(file) {
+  try {
+    const dv = new DataView(await file.slice(0, 262144).arrayBuffer());
+    if (dv.getUint16(0) !== 0xFFD8) return null;
+    for (let off = 2; off + 4 <= dv.byteLength;) {
+      const marker = dv.getUint16(off);
+      if (marker === 0xFFDA || (marker & 0xFF00) !== 0xFF00) return null;
+      if (marker === 0xFFE1 && dv.getUint32(off + 4) === 0x45786966) return exifDate(dv, off + 10);
+      off += 2 + dv.getUint16(off + 2);
+    }
+  } catch (e) {}
+  return null;
+}
+function exifDate(dv, tiff) {
+  const le = dv.getUint16(tiff) === 0x4949;
+  const u16at = o => dv.getUint16(tiff + o, le);
+  const u32at = o => dv.getUint32(tiff + o, le);
+  const ifd = o => {
+    const tags = {};
+    for (let i = 0, n = u16at(o); i < n; i++) {
+      const e = o + 2 + i * 12;
+      tags[u16at(e)] = { type: u16at(e + 2), count: u32at(e + 4), at: e + 8 };
+    }
+    return tags;
+  };
+  const ascii = t => {
+    if (!t || t.type !== 2 || t.count < 19) return null;
+    const o = u32at(t.at);
+    let s = '';
+    for (let i = 0; i < 19; i++) s += String.fromCharCode(dv.getUint8(tiff + o + i));
+    return s;
+  };
+  const ifd0 = ifd(u32at(4));
+  const raw = (ifd0[0x8769] && ascii(ifd(u32at(ifd0[0x8769].at))[0x9003])) || ascii(ifd0[0x0132]);
+  const m = raw && raw.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/);
+  return m && m[1] !== '0000' ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}` : null;
+}
+
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, PHOTO_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.72));
+    if (!blob) throw new Error('canvas');
+    return { blob, w, h };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function preparePhoto(file, slot) {
+  const exif = await exifTaken(file);
+  const { blob, w, h } = await shrink(file);
+  return {
+    id: newId(), slot, blob, url: URL.createObjectURL(blob), w, h, added: Date.now(),
+    taken: exif || localISO(new Date(file.lastModified || Date.now())), src: exif ? 'exif' : 'file',
+  };
+}
+
+const sortedPhotos = () => [...photos].sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || a.added - b.added);
+const photoBusy = () => Object.values(busy).some(n => n > 0);
+
+// Проверяется только время из EXIF: время файла на iPhone — это момент выбора фото
+function offSchedule(p) {
+  if (p.src !== 'exif' || !p.taken) return false;
+  const t = new Date(p.taken);
+  if (isNaN(t)) return false;
+  const [h, m] = p.slot.split(':').map(Number);
+  let diff = Math.abs(t.getHours() * 60 + t.getMinutes() - (h * 60 + m));
+  diff = Math.min(diff, 1440 - diff);
+  const age = (Date.now() - t) / 3600e3;
+  return diff > TOLERANCE_MIN || age > STALE_HOURS || age < -0.25;
+}
+const hm = iso => iso.slice(11, 16);
+const takenText = p => p.taken
+  ? `${p.src === 'exif' ? 'снято' : 'время файла'} ${p.taken.slice(8, 10)}.${p.taken.slice(5, 7)} ${hm(p.taken)}`
+  : 'время неизвестно';
+
+function renderRounds() {
+  for (const row of document.querySelectorAll('.round')) {
+    const slot = row.dataset.slot;
+    const list = sortedPhotos().filter(p => p.slot === slot);
+    const pending = busy[slot] || 0;
+    row.classList.toggle('done', list.length > 0);
+    row.querySelector('.rs').textContent = list.length ? `${list.length} фото` : 'нет фото';
+    row.querySelector('.rp').innerHTML =
+      list.map(p => `<button type="button" class="ph${offSchedule(p) ? ' late' : ''}" data-id="${p.id}">` +
+        `<img src="${p.url}" alt="Фото ${slot}"><span>${p.taken ? hm(p.taken) : '—'}</span></button>`).join('') +
+      '<div class="ph busy">Обработка</div>'.repeat(pending) +
+      (list.length + pending < MAX_PER_SLOT ? '<label class="padd"><input type="file" accept="image/*" multiple>+ Фото</label>' : '');
+  }
+  $('roundsDone').textContent = `${new Set(photos.map(p => p.slot)).size} из ${SLOTS.length}`;
+}
+
+$('rounds').innerHTML = SLOTS.map(s =>
+  `<div class="round" data-slot="${s}"><div class="rt"><b>${s}</b><span class="rs"></span></div><div class="rp"></div></div>`).join('');
+
+$('rounds').addEventListener('change', async e => {
+  const input = e.target;
+  if (input.type !== 'file') return;
+  e.stopPropagation();  // черновик сохраним после обработки фото
+  const slot = input.closest('.round').dataset.slot;
+  const files = [...input.files];
+  const room = MAX_PER_SLOT - photos.filter(p => p.slot === slot).length - (busy[slot] || 0);
+  if (files.length > room) toast(`К одному обходу — не больше ${MAX_PER_SLOT} фото`);
+  const take = files.slice(0, Math.max(room, 0));
+  busy[slot] = (busy[slot] || 0) + take.length;
+  renderRounds();
+  for (const file of take) {
+    try {
+      const p = await preparePhoto(file, slot);
+      photos.push(p);
+      const { url, blob, ...rec } = p;
+      PhotoDB.put({ ...rec, buf: await blob.arrayBuffer() });
+    } catch (err) {
+      toast('Не удалось открыть фото. Сделайте снимок камерой и прикрепите ещё раз');
+    }
+    busy[slot]--;
+    renderRounds();
+  }
+  save();
+});
+
+let viewing = null;
+$('rounds').addEventListener('click', e => {
+  const b = e.target.closest('.ph[data-id]');
+  const p = b && photos.find(x => x.id === b.dataset.id);
+  if (!p) return;
+  viewing = p.id;
+  $('vImg').src = p.url;
+  $('vInfo').textContent = `Обход ${p.slot} · ${takenText(p)}${offSchedule(p) ? ' · вне графика' : ''}`;
+  $('vInfo').classList.toggle('late', offSchedule(p));
+  $('viewer').classList.add('show');
+});
+$('vClose').addEventListener('click', () => $('viewer').classList.remove('show'));
+$('vDel').addEventListener('click', () => {
+  const i = photos.findIndex(x => x.id === viewing);
+  if (i >= 0) {
+    URL.revokeObjectURL(photos[i].url);
+    PhotoDB.del(photos[i].id);
+    photos.splice(i, 1);
+  }
+  $('viewer').classList.remove('show');
+  renderRounds();
+  save();
+});
+
+function clearPhotos() {
+  photos.forEach(p => URL.revokeObjectURL(p.url));
+  photos = [];
+  PhotoDB.clear();
+  renderRounds();
+}
+async function loadPhotos() {
+  const rows = (await PhotoDB.all()) || [];
+  photos = rows.filter(r => SLOTS.includes(r.slot) && r.buf).map(({ buf, ...r }) => {
+    const blob = new Blob([buf], { type: 'image/jpeg' });
+    return { ...r, blob, url: URL.createObjectURL(blob) };
+  });
+  renderRounds();
+  refresh();
+}
+
+const radioVal = name => (document.querySelector(`input[name=${name}]:checked`) || {}).value || '';
+const NUMS = ['visitors', 'carsIn', 'carsOut'];
+const TEXTS = ['officer', 'visitorsNote', 'carsNote', 'patrolText', 'remarksText', 'incidentsText', 'comment'];
+
+// ---------- сбор данных ----------
+function collect() {
+  const d = {
+    id: draftId,
+    code: accessCode,
+    date: $('date').value,
+    dateAuto,
+    shift: radioVal('shift'),
+    patrol: radioVal('patrol'),
+    remarks: radioVal('remarks'),
+    incidents: radioVal('incidents'),
+    patrolCount: new Set(photos.map(p => p.slot)).size,
+    companies: [...document.querySelectorAll('.company')].map(r => ({
+      name: r.querySelector('input[type=text]').value.trim(),
+      count: parseInt(r.querySelector('input[type=number]').value, 10) || 0,
+    })),
+  };
+  for (const k of NUMS) d[k] = parseInt($(k).value, 10) || 0;
+  for (const k of TEXTS) d[k] = $(k).value.trim();
+  return d;
+}
+
+function apply(d) {
+  const day = 864e5;
+  $('date').min = localISO(new Date(Date.now() - 7 * day)).slice(0, 10);
+  $('date').max = localISO(new Date(Date.now() + day)).slice(0, 10);
+  draftId = d.id || newId();
+  dateAuto = d.dateAuto !== false;
+  $('date').value = dateAuto ? todayISO() : (d.date || todayISO());
+  document.querySelectorAll('.seg input').forEach(r => { r.checked = d[r.name] === r.value; });
+  for (const k of NUMS) $(k).value = d[k] || 0;
+  for (const k of TEXTS) $(k).value = d[k] || '';
+  document.querySelectorAll('[data-note]').forEach(n => n.classList.remove('open'));
+  $('companies').innerHTML = '';
+  const list = d.companies && d.companies.length ? d.companies : [{}, {}, {}];
+  list.forEach(c => addCompany(c.name || '', c.count || 0));
+}
+const markDateManual = () => { dateAuto = false; };
+$('date').addEventListener('input', markDateManual);
+$('date').addEventListener('change', markDateManual);
+
+// ---------- черновик ----------
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({ ...collect(), savedAt: Date.now() })); } catch (e) {}
+  refresh();
+}
+// Смена длится сутки: черновик и фото живут до отправки, но не дольше 36 часов. ФИО и смену помним всегда.
+function load() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+  try { d.officer = d.officer || localStorage.getItem('opora-officer') || ''; } catch (e) {}
+  const stale = d.savedAt ? Date.now() - d.savedAt > DRAFT_TTL : Boolean(d.date && d.date !== todayISO());
+  if (stale) {
+    d = { officer: d.officer, shift: d.shift };
+    PhotoDB.clear();
+  }
+  apply(d);
+  return !stale;
+}
+
+// ---------- проверка ----------
+function validate(d, mark) {
+  const problems = {
+    who: !d.shift || !d.officer || !d.date || d.date < $('date').min || d.date > $('date').max,
+    patrol: !d.patrol || (d.patrol === 'no' && !d.patrolText),
+    remarks: !d.remarks || (d.remarks === 'yes' && !d.remarksText),
+    incidents: !d.incidents || (d.incidents === 'yes' && !d.incidentsText),
+  };
+  if (mark) {
+    for (const [k, bad] of Object.entries(problems)) {
+      const card = document.querySelector(`[data-req=${k}]`);
+      card.classList.toggle('invalid', bad);
+      if (k !== 'who' && d[k]) card.querySelector('.err').textContent = 'Заполните пояснение';
+    }
+  }
+  return Object.values(problems).filter(Boolean).length;
+}
+
+function refresh() {
+  const d = collect();
+  $('carsTotal').textContent = d.carsIn + d.carsOut;
+  $('hdrDate').textContent = `за ${ruDate(d.date)}${d.shift ? ' · ' + d.shift.toLowerCase() + ' смена' : ''}`;
+  syncNotes();
+  $('bar').style.width = ((4 - validate(d, false)) / 4 * 100) + '%';
+  if (document.querySelector('.card.invalid')) validate(d, true);
+}
+
+document.addEventListener('input', save);
+document.addEventListener('change', save);
+
+// ---------- предпросмотр документа ----------
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const txt = s => esc(s).replace(/\n/g, '<br>');
+const row = (title, val, note) =>
+  `<tr><th>${title}</th><td>${val}${note ? `<div class="c">${txt(note)}</div>` : ''}</td></tr>`;
+
+function renderSheet(d) {
+  const comps = d.companies.filter(c => c.name || c.count);
+  const compRows = comps.length
+    ? comps.map(c => `<tr><td>${esc(c.name || '—')}</td><td>${c.count}</td></tr>`).join('')
+    : '<tr><td colspan="2">—</td></tr>';
+  const list = sortedPhotos();
+  const shots = SLOTS.map(s => {
+    const items = list.filter(p => p.slot === s);
+    const cell = items.length
+      ? items.map(p => `<figure><img src="${p.url}" alt=""><figcaption${offSchedule(p) ? ' class="late"' : ''}>` +
+          `${takenText(p)}${offSchedule(p) ? ' · вне графика' : ''}</figcaption></figure>`).join('')
+      : '<span class="muted">нет фото</span>';
+    return `<tr><th>${s}</th><td>${cell}</td></tr>`;
+  }).join('');
+  return `
+    <h3>Доклад старшего смены</h3>
+    <div class="meta">ЧОП «ОПОРА» · ${ruDate(d.date)} · ${esc(d.shift.toLowerCase())} смена</div>
+    <table>
+      <col style="width:45%"><col>
+      ${row('Старший смены', esc(d.officer))}
+      ${row('Посетители, всего', d.visitors, d.visitorsNote)}
+    </table>
+    <table><col><col style="width:28%"><tr><th>Компания</th><th>Кол-во</th></tr>${compRows}</table>
+    <table>
+      <col style="width:45%"><col>
+      ${row('Автомашины — въезд', d.carsIn)}
+      ${row('Автомашины — выезд', d.carsOut)}
+      ${row('Автомашины — всего', d.carsIn + d.carsOut, d.carsNote)}
+      ${row('Обходы по графику', d.patrol === 'no' ? 'Не выполнены' : 'Выполнены', d.patrolText)}
+      ${row('Обходов с фото', `${d.patrolCount} из ${SLOTS.length}`)}
+    </table>
+    <table><col style="width:20%"><col><tr><th>Время</th><th>Фотофиксация обхода</th></tr>${shots}</table>
+    <table>
+      <col style="width:45%"><col>
+      ${row('Замечания', d.remarks === 'yes' ? 'Есть' : 'Нет', d.remarksText)}
+      ${row('Происшествия', d.incidents === 'yes' ? 'Есть' : 'Нет', d.incidentsText)}
+      ${d.comment ? row('Общий комментарий', txt(d.comment)) : ''}
+    </table>
+    <div class="sign"><span>Старший смены: ${esc(d.officer)}</span><span>${ruDate(d.date)}</span></div>`;
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', Math.max(2500, msg.length * 60));
+}
+
+$('submit').addEventListener('click', () => {
+  const d = collect();
+  if (validate(d, true)) {
+    document.querySelector('.card.invalid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('Заполните пункты, отмеченные красным');
+    return;
+  }
+  if (photoBusy()) { toast('Дождитесь обработки фото'); return; }
+  $('sheet').innerHTML = renderSheet(d);
+  $('modal').classList.add('show');
+  $('modal').scrollTop = 0;
+});
+$('back').addEventListener('click', () => $('modal').classList.remove('show'));
+$('confirm').addEventListener('click', async () => {
+  const btn = $('confirm');
+  if (btn.disabled) return;
+  const d = collect();
+  btn.disabled = true;
+  btn.textContent = 'Отправка…';
+  let error = '';
+  try {
+    await sendReport(d, f => { btn.textContent = `Отправка… ${Math.min(99, Math.round(f * 100))}%`; });
+  } catch (e) {
+    error = e.message || 'Не удалось отправить доклад';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Подтвердить';
+  }
+  if (error) {
+    toast(error);
+    return;
+  }
+  try { localStorage.setItem('opora-officer', d.officer); localStorage.removeItem(STORE); } catch (e) {}
+  clearPhotos();
+  $('modal').classList.remove('show');
+  toast('Доклад отправлен');
+  apply({ officer: d.officer, shift: d.shift });
+  refresh();
+  window.scrollTo(0, 0);
+});
+$('reset').addEventListener('click', () => {
+  if (!confirm('Очистить все поля и фото?')) return;
+  try { localStorage.removeItem(STORE); } catch (e) {}
+  document.querySelectorAll('.card.invalid').forEach(c => c.classList.remove('invalid'));
+  clearPhotos();
+  apply({ officer: officer.value });
+  save();
+});
+
+async function codeOk(code) {
+  if (!window.crypto || !crypto.subtle) return false;
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chopcheck:' + code));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('') === CODE_HASH;
+}
+async function initGate() {
+  let saved = '';
+  try { saved = localStorage.getItem('opora-code') || ''; } catch (e) {}
+  if (saved && await codeOk(saved)) { accessCode = saved; return; }
+  $('gate').classList.add('show');
+  $('gateCode').focus();
+}
+$('gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $('gateCode').value.trim();
+  if (await codeOk(code)) {
+    accessCode = code;
+    try { localStorage.setItem('opora-code', code); } catch (e) {}
+    $('gate').classList.remove('show');
+    return;
+  }
+  $('gateErr').textContent = window.crypto && crypto.subtle ? 'Неверный код' : 'Откройте форму по ссылке https://';
+  $('gateCode').value = '';
+  $('gate').classList.remove('shake'); void $('gate').offsetWidth; $('gate').classList.add('shake');
+});
+
+initGate();
+renderRounds();
+if (load()) loadPhotos();
+refresh();
+</script>
+</body>
+</html>
